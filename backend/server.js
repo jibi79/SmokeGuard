@@ -237,7 +237,7 @@ async function sendEmail(contact, message, { allowSimulation = true, subject = '
 }
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(projectRoot, 'login.html'));
+  res.sendFile(path.join(projectRoot, 'landingpage.html'));
 });
 
 // Used for local health checks and configuration diagnostics.
