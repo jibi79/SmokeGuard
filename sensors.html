@@ -1,8 +1,3 @@
-<?php
-// Prevent sensor-management actions unless the visitor has a valid app session.
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'session.php';
-requireAuthenticatedSession();
-?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -612,27 +607,27 @@ requireAuthenticatedSession();
           </button>
           <nav class="workspace-menu" id="workspaceMenu" aria-label="My Home shortcuts" hidden>
             <div class="workspace-menu-title">Quick navigation</div>
-            <a href="home.php">Dashboard <span>Home status</span></a>
-            <a href="sensors.php" aria-current="page">Sensors <span>Device management</span></a>
-            <a href="alert-history.php">Alert history <span>Past events</span></a>
-            <a href="contacts.php">Contacts <span>Alert recipients</span></a>
+            <a href="home.html">Dashboard <span>Home status</span></a>
+            <a href="sensors.html" aria-current="page">Sensors <span>Device management</span></a>
+            <a href="alert-history.html">Alert history <span>Past events</span></a>
+            <a href="contacts.html">Contacts <span>Alert recipients</span></a>
           </nav>
         </div>
 
         <nav class="nav" aria-label="Sidebar navigation">
-          <a href="home.php" class="nav-item">
+          <a href="home.html" class="nav-item">
             <span class="nav-icon icon-dashboard" aria-hidden="true"></span>
             <span>Dashboard</span>
           </a>
-          <a href="sensors.php" class="nav-item active" aria-current="page">
+          <a href="sensors.html" class="nav-item active" aria-current="page">
             <span class="nav-icon icon-sensors" aria-hidden="true"></span>
             <span>Sensors</span>
           </a>
-          <a href="alert-history.php" class="nav-item">
+          <a href="alert-history.html" class="nav-item">
             <span class="nav-icon icon-clock" aria-hidden="true"></span>
             <span>Alert history</span>
           </a>
-          <a href="contacts.php" class="nav-item">
+          <a href="contacts.html" class="nav-item">
             <span class="nav-icon icon-contacts" aria-hidden="true"></span>
             <span>Contacts</span>
           </a>
@@ -694,7 +689,7 @@ requireAuthenticatedSession();
     </div>
 
     <!-- Load shared Supabase and authentication helpers before page logic. -->
-    <script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+    <script src="vendor/supabase.js"></script>
     <script src="assets/js/auth.js?v=9"></script>
     <script>
       // Cache the sensor list, creation form, and one-time setup display.

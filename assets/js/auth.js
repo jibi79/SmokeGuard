@@ -1,10 +1,10 @@
 // Resolve app endpoints from this script's URL so the app also works from subfolders.
 const APP_BASE_URL = new URL('../../', document.currentScript.src);
-const SUPABASE_CONFIG_ENDPOINT = new URL('supabase-config.php', APP_BASE_URL);
-const AUTH_SESSION_ENDPOINT = new URL('auth-session.php', APP_BASE_URL);
+const SUPABASE_CONFIG_ENDPOINT = new URL('api/supabase-config', APP_BASE_URL);
+const AUTH_SESSION_ENDPOINT = new URL('api/auth-session', APP_BASE_URL);
 let supabaseClientPromise;
 
-// Keep the PHP session in sync with the Supabase access token for protected PHP pages.
+// Keep the Node-protected pages in sync with the authenticated Supabase session.
 async function updateServerSession(accessToken) {
   const response = await fetch(AUTH_SESSION_ENDPOINT, {
     method: 'POST',
@@ -95,7 +95,7 @@ async function getSupabaseAccessToken() {
 async function requireLogin() {
   const session = await getSession();
   if (!session) {
-    window.location.href = 'login.php';
+    window.location.href = 'login.html';
     return null;
   }
   return session;
@@ -119,7 +119,7 @@ async function registerUser(userData) {
     email: String(userData.email || '').trim(),
     password,
     options: {
-      emailRedirectTo: new URL('login.php', APP_BASE_URL).href,
+      emailRedirectTo: new URL('login.html', APP_BASE_URL).href,
       data: {
         full_name: String(userData.fullName || '').trim(),
         phone: String(userData.phone || '').trim()
@@ -156,7 +156,7 @@ async function registerUser(userData) {
   };
 }
 
-// Sign in with Supabase, then establish the matching server-side PHP session.
+// Sign in through Supabase, then establish the matching Node server session.
 async function loginUser(email, password) {
   const client = await initializeSupabase();
   const { data, error } = await client.auth.signInWithPassword({
@@ -191,7 +191,7 @@ async function logoutUser() {
   await clearServerSession();
   const { error } = await client.auth.signOut();
   if (error) throw error;
-  window.location.href = 'login.php';
+  window.location.href = 'login.html';
 }
 
 async function confirmLogout() {

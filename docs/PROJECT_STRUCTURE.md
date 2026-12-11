@@ -9,19 +9,18 @@ SmokeGuard/
 ├── backend/
 │   └── server.js
 ├── docs/
-├── includes/
-│   └── session.php
+├── node_runtime/
+│   └── node-v22.12.0-win-x64/
 ├── supabase/
-├── alert-history.php
-├── auth-session.php
-├── contacts.php
-├── home.php
-├── landingpage.php
-├── login.php
-├── register.php
-├── sensors.php
-├── send_notification.php
-├── supabase-config.php
+│   ├── device_registry_migration.sql
+│   └── schema.sql
+├── alert-history.html
+├── contacts.html
+├── home.html
+├── landingpage.html
+├── login.html
+├── register.html
+├── sensors.html
 ├── package.json
 ├── package-lock.json
 ├── start.bat
@@ -29,8 +28,6 @@ SmokeGuard/
 └── .env.example
 ```
 
-The PHP pages and PHP endpoints stay in the project root so their existing XAMPP URLs continue to work under `http://localhost/SmokeGuard/`. Shared browser JavaScript lives in `assets/js/`, the Express API lives in `backend/`, and reusable PHP session/configuration helpers live in `includes/`.
+The Node/Express server serves the HTML pages and browser assets, provides Supabase configuration, verifies sign-ins for its four-hour HTTP-only page-session cookie, and handles authenticated email and sensor-event APIs. Supabase Auth and Postgres provide user accounts and data storage; row-level security keeps user data scoped to the signed-in account.
 
-`package.json` and `package-lock.json` stay at the root for npm. `start.bat` launches `backend/server.js` with the bundled Node runtime. Supabase schemas and migrations are in `supabase/`; setup instructions are in `docs/`.
-
-Keep `.env` local and private. Use `.env.example` as the safe reference for required settings.
+For local development, install dependencies with `npm install`, configure `.env`, then run `npm start` (or `start.bat` on Windows). For deployment, use a Node.js host, set the same values as environment variables, and use `npm start`. No PHP runtime or XAMPP/Apache setup is required. Keep `.env` local and private; never expose the Supabase service-role key or email credentials to browser code.

@@ -3,22 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SmokeGuard — Login</title>
+    <title>SmokeGuard — Register</title>
     <link rel="icon" type="image/png" href="assets/smokeguard-logo.png" />
     <style>
-      /* Shared colors and base login-page styles. */
+      /* Shared colors used across the registration page. */
       :root {
         --bg: #121417;
         --bg-2: #171b1f;
-        --panel: rgba(255, 255, 255, 0.05);
-        --line: rgba(255,255,255,0.08);
+        --panel: rgba(255, 255, 255, 0.04);
+        --panel-strong: rgba(255, 255, 255, 0.06);
+        --line: rgba(255, 255, 255, 0.07);
+        --line-strong: rgba(255, 255, 255, 0.12);
         --text: #f6f0ea;
-        --muted: rgba(255,255,255,0.7);
+        --muted: rgba(255, 255, 255, 0.7);
+        --muted-2: rgba(255, 255, 255, 0.56);
         --orange: #ff5a2e;
         --orange-strong: #ff643d;
+        --orange-soft: rgba(255, 90, 46, 0.14);
+        --shadow: rgba(0, 0, 0, 0.35);
       }
 
+      /* Base page styles and shared layout. */
       * { box-sizing: border-box; }
+
       html, body {
         margin: 0;
         min-height: 100%;
@@ -35,7 +42,7 @@
       button, input { font: inherit; }
 
       .page {
-        width: min(1280px, calc(100% - 96px));
+        width: min(1480px, calc(100% - 64px));
         margin: 0 auto;
         min-height: 100vh;
         display: flex;
@@ -74,6 +81,7 @@
         border-radius: 6px 7px 7px 5px;
         transform: rotate(-45deg);
         background: linear-gradient(145deg, var(--orange), #d84d2b);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
       }
 
       .brand-mark::before {
@@ -87,7 +95,8 @@
         left: 5px;
       }
 
-      .sign-up {
+      /* Sign-in link in the page header. */
+      .sign-in {
         border: 1px solid rgba(255,255,255,0.16);
         background: rgba(255,255,255,0.02);
         color: var(--text);
@@ -99,12 +108,13 @@
         cursor: pointer;
       }
 
+      /* Main content: introduction on the left, registration form on the right. */
       .content {
         flex: 1;
         display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(430px, 0.85fr);
         align-items: center;
-        gap: 48px;
+        gap: 56px;
         padding: 18px 0 24px;
       }
 
@@ -161,9 +171,9 @@
         height: 62px;
         border-radius: 50%;
         border: 3px solid var(--orange);
+        position: relative;
         box-shadow: 0 0 0 7px rgba(255, 90, 46, 0.12);
         background: rgba(255,255,255,0.02);
-        position: relative;
         flex-shrink: 0;
       }
 
@@ -190,42 +200,43 @@
       }
 
       .panel {
-        width: min(100%, 520px);
+        width: min(100%, 470px);
         margin-left: auto;
         background: rgba(255,255,255,0.05);
         border: 1px solid rgba(255,255,255,0.08);
         border-radius: 28px;
         box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02), 0 18px 42px rgba(0,0,0,0.22);
-        padding: 26px 28px 22px;
+        padding: 32px 36px 28px;
       }
 
       .panel h2 {
         margin: 0;
-        font-size: clamp(2rem, 3vw, 3rem);
+        font-size: clamp(2.4rem, 3vw, 3.25rem);
         line-height: 1.1;
         font-weight: 800;
         letter-spacing: -0.05em;
       }
 
       .panel .sub {
-        margin-top: 8px;
+        margin-top: 10px;
         color: rgba(255,255,255,0.66);
-        font-size: 0.96rem;
+        font-size: 1rem;
       }
 
+      /* Form fields, validation feedback, and submit button. */
       .form {
-        margin-top: 22px;
+        margin-top: 24px;
       }
 
       .field {
-        margin-bottom: 16px;
+        margin-bottom: 18px;
       }
 
       .field label {
         display: block;
         margin-bottom: 8px;
         color: rgba(255,255,255,0.8);
-        font-size: 0.8rem;
+        font-size: 0.88rem;
         font-weight: 700;
       }
 
@@ -234,10 +245,10 @@
         border: 1px solid rgba(255,255,255,0.1);
         border-radius: 12px;
         background: rgba(255,255,255,0.04);
-        padding: 15px 16px;
+        padding: 16px 18px;
         color: var(--text);
         outline: none;
-        font-size: 1rem;
+        font-size: 1.05rem;
       }
 
       .field input::placeholder {
@@ -249,14 +260,65 @@
         box-shadow: 0 0 0 3px rgba(255, 90, 46, 0.08);
       }
 
+      .field-help {
+        margin: 8px 0 0;
+        color: var(--muted-2);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .checkbox-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 18px;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.87rem;
+      }
+
+      .checkbox-wrap input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 5px;
+        background: rgba(255,255,255,0.02);
+        display: inline-block;
+        position: relative;
+        margin: 0;
+      }
+
+      .checkbox-wrap input:checked {
+        background: var(--orange);
+        border-color: var(--orange);
+      }
+
+      .checkbox-wrap input:checked::after {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 2px;
+        width: 5px;
+        height: 9px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+
+      .checkbox-wrap a {
+        color: var(--orange);
+        text-decoration: none;
+      }
+
       .submit {
         width: 100%;
         border: 0;
         border-radius: 999px;
         background: linear-gradient(180deg, var(--orange-strong), var(--orange));
         color: #fff;
-        min-height: 48px;
-        font-size: 1rem;
+        min-height: 52px;
+        font-size: 1.05rem;
         font-weight: 800;
         letter-spacing: 0.01em;
         cursor: pointer;
@@ -296,18 +358,19 @@
         box-shadow: 0 0 0 3px rgba(241, 87, 87, 0.08);
       }
 
-      .signup-link {
+      .login-link {
         margin-top: 18px;
         text-align: center;
         color: rgba(255,255,255,0.75);
         font-size: 0.92rem;
       }
 
-      .signup-link a {
+      .login-link a {
         color: var(--orange);
         font-weight: 700;
       }
 
+      /* Footer and layouts for smaller screens. */
       footer {
         display: flex;
         justify-content: space-between;
@@ -321,7 +384,6 @@
         border-top: 1px solid rgba(255,255,255,0.08);
       }
 
-      /* Stack the introduction and login card on smaller screens. */
       @media (max-width: 980px) {
         .content {
           grid-template-columns: 1fr;
@@ -336,7 +398,7 @@
 
         .panel {
           margin-left: 0;
-          width: min(100%, 620px);
+          width: min(100%, 560px);
         }
       }
 
@@ -364,28 +426,28 @@
   </head>
   <body>
     <div class="page">
-      <!-- Header links new users to account creation. -->
+      <!-- Header: SmokeGuard branding and a shortcut for existing users. -->
       <header class="topbar">
         <div class="brand" aria-label="SmokeGuard brand">
           <img class="brand-logo" src="assets/smokeguard-logo.png" alt="" />
           <span>SmokeGuard</span>
         </div>
 
-        <button class="sign-up" type="button" onclick="window.location.href='register.php'">Create account</button>
+        <button class="sign-in" type="button">Sign in</button>
       </header>
 
-      <!-- Product introduction and sign-in form. -->
+      <!-- Main area: brief product introduction and the account form. -->
       <main class="content">
         <section class="hero" aria-labelledby="heading">
           <div class="mini-tag">IoT smoke detection and early warning</div>
 
           <h1 class="headline" id="heading">
-            <span>Welcome</span>
-            <span class="orange">Back.</span>
+            <span>Join</span>
+            <span class="orange">SmokeGuard.</span>
           </h1>
 
           <div class="subtitle">
-            Your space. Your people. A faster check-in for safer everyday living.
+            Your space. Your people. One step closer to a safer everyday.
           </div>
 
           <div class="guard-row" aria-label="Guard statement">
@@ -397,27 +459,48 @@
           </div>
         </section>
 
-        <!-- Login form and inline status messages. -->
-        <aside class="panel" aria-label="Login form">
-          <h2>Sign in</h2>
-          <div class="sub">Use your email address to continue.</div>
+        <aside class="panel" aria-label="Create account form">
+          <h2>Create account</h2>
+          <div class="sub">Get connected. Keep your space in view.</div>
 
-          <form class="form" id="loginForm" novalidate>
+          <form class="form" id="registerForm" novalidate>
             <div class="form-status" id="form-status" role="alert" aria-live="polite"></div>
 
+            <!-- Account details collected before creating the user in Supabase. -->
             <div class="field">
-              <label for="identifier">Email address</label>
-              <input id="identifier" name="identifier" type="email" placeholder="name@example.com" />
+              <label for="full-name">Full name</label>
+              <input id="full-name" name="fullName" type="text" placeholder="Enter your full name" />
             </div>
 
             <div class="field">
-              <label for="login-password">Password</label>
-              <input id="login-password" name="password" type="password" placeholder="••••••••••" autocomplete="current-password" />
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" placeholder="name@example.com" />
             </div>
 
-            <button class="submit" type="submit">Sign in</button>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" placeholder="+63 9XX XXX XXXX" />
+            </div>
 
-            <div class="signup-link">Need an account? <a href="register.php">Create one</a></div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" placeholder="At least 12 characters" minlength="12" autocomplete="new-password" aria-describedby="password-help" required />
+              <p class="field-help" id="password-help">Use at least 12 characters and choose a unique passphrase. Spaces are allowed.</p>
+            </div>
+
+            <div class="field">
+              <label for="confirm-password">Confirm password</label>
+              <input id="confirm-password" name="confirmPassword" type="password" placeholder="Re-enter your password" minlength="12" autocomplete="new-password" required />
+            </div>
+
+            <label class="checkbox-wrap">
+              <input id="terms" type="checkbox" />
+              <span>I agree to the <a href="#">Terms</a> and <a href="#">Conditions</a></span>
+            </label>
+
+            <button class="submit" type="submit">Create account</button>
+
+            <div class="login-link">Already have an account? <a href="login.html">Sign in</a></div>
           </form>
         </aside>
       </main>
@@ -428,72 +511,135 @@
       </footer>
     </div>
 
-    <!-- Load shared authentication functions before checking or submitting credentials. -->
-    <script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+    <!-- Load Supabase and the shared authentication functions before this form's script. -->
+    <script src="vendor/supabase.js"></script>
     <script src="assets/js/auth.js?v=9"></script>
     <script>
-      // Cache the form fields, submit button, and status message.
-      const loginForm = document.getElementById('loginForm');
+      // Cache the form controls so validation and submission use the same elements.
+      const form = document.getElementById('registerForm');
       const formStatus = document.getElementById('form-status');
-      const submitButton = loginForm.querySelector('.submit');
-      const identifierInput = document.getElementById('identifier');
-      const passwordInput = document.getElementById('login-password');
+      const formFields = Array.from(form.querySelectorAll('input:not([type="checkbox"])'));
+      const submitButton = form.querySelector('.submit');
+      const termsCheckbox = document.getElementById('terms');
+      const passwordInput = document.getElementById('password');
+      const confirmPasswordInput = document.getElementById('confirm-password');
 
+      // Display form-wide messages, such as a signup error or confirmation notice.
       function setStatus(message, type) {
         formStatus.textContent = message;
         formStatus.className = `form-status ${type}`;
       }
 
-      (async () => {
-        // Restore an existing login and its matching server-side session before redirecting.
-        try {
-          const session = await getSession();
-          if (!session) return;
+      function markInvalid(input, isInvalid) {
+        input.classList.toggle('invalid', isInvalid);
+        input.setAttribute('aria-invalid', String(isInvalid));
+      }
 
-          const accessToken = await getSupabaseAccessToken();
-          if (!accessToken) return;
-          await updateServerSession(accessToken);
+      // Validate one field; passwords are not trimmed so spaces remain part of the password.
+      function validateField(input) {
+        const isPassword = input.id === 'password' || input.id === 'confirm-password';
+        const value = isPassword ? input.value : input.value.trim();
+        let valid = true;
 
-          setStatus('You are already signed in. Redirecting...', 'success');
-          window.location.replace('home.php');
-        } catch (error) {
-          console.error('Could not restore the login session:', error);
-          setStatus(error.message || 'Could not restore your login session.', 'error');
+        switch (input.id) {
+          case 'full-name':
+            valid = value.length >= 2;
+            break;
+          case 'email':
+            valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+            break;
+          case 'phone':
+            valid = /^\+?[0-9\s().-]{7,}$/.test(value);
+            break;
+          case 'password':
+            valid = isSignupPasswordAllowed(value);
+            break;
+          case 'confirm-password':
+            valid = isSignupPasswordAllowed(value) && value === passwordInput.value;
+            break;
+          default:
+            valid = true;
         }
-      })();
 
-      loginForm.addEventListener('submit', async (event) => {
-        // Validate the required fields, sign in through Supabase, then open the dashboard.
+        markInvalid(input, !valid);
+        return valid;
+      }
+
+      // Update validation as the user types, including matching confirmation after password edits.
+      formFields.forEach((field) => {
+        field.addEventListener('input', () => {
+          validateField(field);
+          if (field === passwordInput && confirmPasswordInput.value) {
+            validateField(confirmPasswordInput);
+          }
+          if (formStatus.classList.contains('error')) {
+            setStatus('', '');
+          }
+        });
+      });
+
+      termsCheckbox.addEventListener('change', () => {
+        if (formStatus.classList.contains('error')) {
+          setStatus('', '');
+        }
+      });
+
+      // Check the whole form, create the account, then show the result or redirect.
+      form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const identifier = identifierInput.value.trim();
-        const password = passwordInput.value.trim();
 
-        if (!identifier || !password) {
-          setStatus('Email and password are required.', 'error');
+        let isValid = true;
+        formFields.forEach((field) => {
+          if (!validateField(field)) isValid = false;
+        });
+
+        if (!termsCheckbox.checked) {
+          isValid = false;
+          setStatus('Please accept the Terms and Conditions before continuing.', 'error');
+          return;
+        }
+
+        // Do not call Supabase until all fields and the terms checkbox are valid.
+        if (!isValid) {
+          setStatus('Please review the highlighted fields and try again.', 'error');
           return;
         }
 
         submitButton.disabled = true;
-        submitButton.textContent = 'Signing in...';
+        submitButton.textContent = 'Creating account...';
 
+        let redirecting = false;
         try {
-          const result = await loginUser(identifier, password);
+          // registerUser() handles the Supabase signup request and returns its result.
+          const result = await registerUser({
+            fullName: document.getElementById('full-name').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            password: passwordInput.value
+          });
+
           if (!result.success) {
             setStatus(result.message, 'error');
             return;
           }
 
-          setStatus('Login successful. Redirecting...', 'success');
+          setStatus(result.message, 'success');
+          if (result.requiresEmailConfirmation) {
+            return;
+          }
+
+          redirecting = true;
           setTimeout(() => {
-            window.location.href = 'home.php';
-          }, 700);
+            window.location.href = 'home.html';
+          }, 900);
         } catch (error) {
-          console.error('Could not sign in:', error);
-          setStatus(error.message || 'Could not sign in. Please try again.', 'error');
+          console.error('Could not create account:', error);
+          setStatus(error.message || 'Could not create your account. Please try again.', 'error');
         } finally {
-          if (!formStatus.classList.contains('success')) {
+          // Keep the button disabled only while a successful signup is redirecting.
+          if (!redirecting) {
             submitButton.disabled = false;
-            submitButton.textContent = 'Sign in';
+            submitButton.textContent = 'Create account';
           }
         }
       });

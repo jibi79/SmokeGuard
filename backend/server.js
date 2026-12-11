@@ -9,11 +9,52 @@ require('dotenv').config({ path: path.join(projectRoot, '.env') });
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const notificationResponses = new Map();
+const authSessions = new Map();
+const AUTH_SESSION_TTL_MS = 4 * 60 * 60 * 1000;
+const AUTH_SESSION_COOKIE = 'SMOKEGUARDSESSID';
 
-// Accept JSON requests, then serve first-party files from the project root.
+// Accept JSON requests and expose only browser assets, not project/server files.
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(projectRoot));
+app.use('/assets', express.static(path.join(projectRoot, 'assets'), { dotfiles: 'deny' }));
+
+const publicPages = new Set([
+  'landingpage.html',
+  'login.html',
+  'register.html',
+  'home.html',
+  'contacts.html',
+  'alert-history.html',
+  'sensors.html'
+]);
+const protectedPages = new Set([
+  'home.html',
+  'contacts.html',
+  'alert-history.html',
+  'sensors.html'
+]);
+app.get(Array.from(publicPages, (page) => `/${page}`), (req, res, next) => {
+  const page = path.basename(req.path);
+  if (protectedPages.has(page)) {
+    const sessionId = getAuthSessionId(req);
+    const session = sessionId ? authSessions.get(sessionId) : null;
+    const now = Date.now();
+    if (!session || session.lastActivity < now - AUTH_SESSION_TTL_MS) {
+      if (sessionId) authSessions.delete(sessionId);
+      clearAuthSessionCookie(req, res);
+      return res.redirect(302, '/login.html');
+    }
+
+    session.lastActivity = now;
+    setAuthSessionCookie(req, res, sessionId);
+    res.set('Cache-Control', 'no-store, private, max-age=0');
+  }
+
+  res.sendFile(path.join(projectRoot, page), (error) => {
+    if (error) next(error);
+  });
+});
 
 function getSupabaseConfig() {
   // Browser-facing routes use the publishable key, never a service-role key.
@@ -32,6 +73,39 @@ function hasEmailConfig() {
 
 function isSimulationMode() {
   return String(process.env.NOTIFICATIONS_SIMULATED || 'true').toLowerCase() !== 'false';
+}
+
+function getAuthSessionId(req) {
+  const cookiePrefix = `${AUTH_SESSION_COOKIE}=`;
+  const cookie = String(req.headers.cookie || '')
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(cookiePrefix));
+  return cookie ? cookie.slice(cookiePrefix.length) : '';
+}
+
+function isSecureRequest(req) {
+  const forwardedProtocol = String(req.get('x-forwarded-proto') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  return req.secure || forwardedProtocol === 'https';
+}
+
+function setAuthSessionCookie(req, res, sessionId) {
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  res.set(
+    'Set-Cookie',
+    `${AUTH_SESSION_COOKIE}=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${AUTH_SESSION_TTL_MS / 1000}${secure}`
+  );
+}
+
+function clearAuthSessionCookie(req, res) {
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  res.set(
+    'Set-Cookie',
+    `${AUTH_SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`
+  );
 }
 
 function getDeviceIntegrationConfig() {
@@ -102,16 +176,20 @@ async function registerLegacyDevice() {
   }
 }
 
-async function sendEmail(contact, message) {
+async function sendEmail(contact, message, { allowSimulation = true, subject = 'SmokeGuard Alert' } = {}) {
   if (!contact.email) {
     return { skipped: true, reason: 'No email address' };
   }
 
   // Simulation mode makes notification behavior safe for local testing.
-  if (isSimulationMode() || !hasEmailConfig()) {
+  if (allowSimulation && (isSimulationMode() || !hasEmailConfig())) {
     const reason = isSimulationMode() ? 'Simulation mode enabled' : 'No email provider configured';
     console.log(`[SIMULATED EMAIL] ${contact.name}: ${message}`);
     return { simulated: true, reason };
+  }
+
+  if (!hasEmailConfig()) {
+    throw new Error('No email provider configured');
   }
 
   if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_FROM_EMAIL) {
@@ -121,7 +199,7 @@ async function sendEmail(contact, message) {
     const result = await sgMail.send({
       to: contact.email,
       from: process.env.SENDGRID_FROM_EMAIL,
-      subject: 'SmokeGuard Alert',
+      subject,
       text: message
     });
 
@@ -133,7 +211,7 @@ async function sendEmail(contact, message) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       email: contact.email,
-      subject: 'SMOKEGUARD ALERT: Smoke Detected!',
+      subject,
       body: message,
       token: process.env.SMOKE_ALERT_SCRIPT_TOKEN
     }),
@@ -159,7 +237,7 @@ async function sendEmail(contact, message) {
 }
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(projectRoot, 'login.php'));
+  res.sendFile(path.join(projectRoot, 'login.html'));
 });
 
 // Used for local health checks and configuration diagnostics.
@@ -186,9 +264,66 @@ app.get('/api/supabase-config', (req, res) => {
   res.json({ url: config.url, publishableKey: config.publishableKey });
 });
 
+app.post('/api/auth-session', async (req, res) => {
+  const config = getSupabaseConfig();
+  const authorization = req.get('authorization') || '';
+  const tokenMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+
+  res.set('Cache-Control', 'no-store');
+  if (!config) {
+    return res.status(503).json({ error: 'Supabase is not configured on the server.' });
+  }
+  if (!tokenMatch) {
+    return res.status(401).json({ error: 'A valid sign-in token is required.' });
+  }
+
+  try {
+    const supabase = createClient(config.url, config.publishableKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      }
+    });
+    const { data, error } = await supabase.auth.getUser(tokenMatch[1]);
+    if (error || !data.user) {
+      return res.status(401).json({ error: 'Your sign-in is invalid or expired. Please sign in again.' });
+    }
+
+    const now = Date.now();
+    for (const [sessionId, session] of authSessions) {
+      if (session.lastActivity < now - AUTH_SESSION_TTL_MS) authSessions.delete(sessionId);
+    }
+
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    authSessions.set(sessionId, { userId: data.user.id, lastActivity: now });
+    setAuthSessionCookie(req, res, sessionId);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Could not establish the app session:', error);
+    res.status(502).json({ error: 'Could not verify sign-in with Supabase.' });
+  }
+});
+
+app.delete('/api/auth-session', (req, res) => {
+  const sessionId = getAuthSessionId(req);
+  if (sessionId) authSessions.delete(sessionId);
+  clearAuthSessionCookie(req, res);
+  res.set('Cache-Control', 'no-store');
+  res.status(204).end();
+});
+
 app.get('/vendor/supabase.js', (req, res, next) => {
   res.sendFile(
     path.join(projectRoot, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'),
+    (error) => {
+      if (error) next(error);
+    }
+  );
+});
+
+app.get('/vendor/highcharts.js', (req, res, next) => {
+  res.sendFile(
+    path.join(projectRoot, 'node_modules', 'highcharts', 'highcharts.js'),
     (error) => {
       if (error) next(error);
     }
@@ -366,8 +501,143 @@ app.post('/api/device/event', async (req, res) => {
   }
 });
 
+app.post('/api/notify-contacts', async (req, res) => {
+  // Verify the signed-in user and resolve only the selected contacts owned by that user.
+  const config = getSupabaseConfig();
+  const authorization = req.get('authorization') || '';
+  const tokenMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+  const request = req.body && typeof req.body === 'object' ? req.body : {};
+  const contactIds = Array.isArray(request.contactIds)
+    ? Array.from(new Set(request.contactIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim())))
+    : [];
+  const idempotencyKey = req.get('Idempotency-Key') || '';
+
+  if (!config) {
+    return res.status(503).json({
+      success: false,
+      error: 'Supabase is not configured on the server.'
+    });
+  }
+
+  if (!tokenMatch) {
+    return res.status(401).json({ success: false, error: 'Sign in is required.' });
+  }
+
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(idempotencyKey)) {
+    return res.status(400).json({
+      success: false,
+      error: 'A valid notification request key is required.'
+    });
+  }
+
+  if (!contactIds.length || contactIds.length > 100) {
+    return res.status(400).json({
+      success: false,
+      error: 'Select at least one emergency contact with an email address.'
+    });
+  }
+
+  try {
+    const supabase = createClient(config.url, config.publishableKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      },
+      global: {
+        headers: { Authorization: authorization }
+      }
+    });
+
+    const accessToken = tokenMatch[1].trim();
+    // Supabase verifies the access token before contact and notification access.
+    const { data: userData, error: authError } = await supabase.auth.getUser(accessToken);
+    if (authError || !userData.user) {
+      return res.status(401).json({ success: false, error: 'Your session is invalid. Please sign in again.' });
+    }
+
+    const cacheKey = `${userData.user.id}:${idempotencyKey}`;
+    const now = Date.now();
+    for (const [key, cached] of notificationResponses) {
+      if (cached.expiresAt <= now) notificationResponses.delete(key);
+    }
+    const cachedResponse = notificationResponses.get(cacheKey);
+    if (cachedResponse) {
+      return res.status(cachedResponse.status).json(cachedResponse.body);
+    }
+
+    const { data: contactList, error: contactsError } = await supabase
+      .from('contacts')
+      .select('id, name, email')
+      .eq('user_id', userData.user.id)
+      .in('id', contactIds);
+
+    if (contactsError) {
+      console.error('Could not load notification contacts from Supabase:', contactsError);
+      return res.status(500).json({ success: false, error: 'Could not load your emergency contacts.' });
+    }
+
+    if (!contactList.length || !contactList.some((contact) => contact.email)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Select at least one emergency contact with an email address.'
+      });
+    }
+
+    const results = [];
+    const seenEmails = new Set();
+    let sentCount = 0;
+    let failureCount = 0;
+    const message = 'Smoke has been detected in the monitored area. Please check the kitchen and respond immediately. If you see smoke or fire, leave the area and contact your local fire department from a safe location.';
+
+    for (const contact of contactList) {
+      const email = String(contact.email || '').trim().toLowerCase();
+      if (!email || seenEmails.has(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+      seenEmails.add(email);
+      let delivery;
+      try {
+        delivery = await sendEmail(
+          { ...contact, email },
+          message,
+          { allowSimulation: false, subject: 'SMOKEGUARD ALERT: Smoke Detected!' }
+        );
+        if (delivery.success) {
+          sentCount += 1;
+        } else {
+          failureCount += 1;
+        }
+      } catch (error) {
+        console.error('Manual contact notification failed:', error);
+        failureCount += 1;
+        delivery = { success: false, error: 'Email delivery failed.' };
+      }
+
+      results.push({
+        contact: contact.name || 'Unknown contact',
+        email,
+        outcome: [delivery]
+      });
+    }
+
+    const responseBody = {
+      success: sentCount > 0,
+      message: sentCount > 0
+        ? 'Email notifications processed.'
+        : 'No email notifications could be delivered.',
+      sentCount,
+      failureCount,
+      results
+    };
+    const status = sentCount > 0 ? 200 : 502;
+    notificationResponses.set(cacheKey, { expiresAt: now + 300000, status, body: responseBody });
+    res.status(status).json(responseBody);
+  } catch (error) {
+    console.error('Contact notification request failed:', error);
+    res.status(500).json({ success: false, error: 'Could not process notifications.' });
+  }
+});
+
 app.post('/api/notify', async (req, res) => {
-  // Signed-in browser flow: validate the bearer session, then notify the user's contacts.
+  // Keep the original API available for clients that notify all of their saved contacts.
   const { message, room } = req.body || {};
   const config = getSupabaseConfig();
   const authorization = req.get('authorization');
@@ -384,10 +654,7 @@ app.post('/api/notify', async (req, res) => {
   }
 
   if (typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({
-      success: false,
-      error: 'A message is required.'
-    });
+    return res.status(400).json({ success: false, error: 'A message is required.' });
   }
 
   try {
@@ -402,7 +669,6 @@ app.post('/api/notify', async (req, res) => {
     });
 
     const accessToken = authorization.replace(/^Bearer\s+/i, '').trim();
-    // Supabase verifies the access token before contact and notification access.
     const { data: userData, error: authError } = await supabase.auth.getUser(accessToken);
     if (authError || !userData.user) {
       return res.status(401).json({ success: false, error: 'Your session is invalid. Please sign in again.' });
@@ -418,14 +684,7 @@ app.post('/api/notify', async (req, res) => {
       return res.status(500).json({ success: false, error: 'Could not load your emergency contacts.' });
     }
 
-    if (!contactList.length) {
-      return res.status(400).json({
-        success: false,
-        error: 'Add at least one emergency contact before sending an alert.'
-      });
-    }
-
-    if (!contactList.some((contact) => contact.email)) {
+    if (!contactList.length || !contactList.some((contact) => contact.email)) {
       return res.status(400).json({
         success: false,
         error: 'Add an email address to at least one emergency contact before sending an alert.'
@@ -434,7 +693,6 @@ app.post('/api/notify', async (req, res) => {
 
     const alertMessage = `${message.trim()}${typeof room === 'string' && room.trim() ? ` (${room.trim()})` : ''}`;
     const results = [];
-
     for (const contact of contactList) {
       if (!contact.email) {
         results.push({
@@ -450,29 +708,16 @@ app.post('/api/notify', async (req, res) => {
       });
     }
 
-    res.json({
-      success: true,
-      message: 'Notifications processed.',
-      results
-    });
+    res.json({ success: true, message: 'Notifications processed.', results });
   } catch (error) {
     console.error('Notification request failed:', error);
     res.status(500).json({ success: false, error: 'Could not process notifications.' });
   }
 });
 
-app.get('*', (req, res, next) => {
-  const filePath = path.join(projectRoot, req.path || 'login.php');
-
-  if (filePath.endsWith('/')) {
-    return res.sendFile(path.join(projectRoot, 'login.php'));
-  }
-
-  res.sendFile(filePath, (error) => {
-    if (error) {
-      next();
-    }
-  });
+// Unknown routes should not expose project files or backend source.
+app.use((req, res) => {
+  res.status(404).send('Not found');
 });
 
 app.listen(PORT, () => {
