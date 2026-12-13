@@ -421,6 +421,13 @@
         overflow: hidden;
       }
 
+      .page-title.selected-sensor-title {
+        display: block;
+        overflow-wrap: normal;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       .big-title {
         font-size: clamp(3.1rem, 5vw, 6rem);
         line-height: 0.9;
@@ -1155,7 +1162,7 @@
               <div class="device-panel-header" id="devicePanel">
                 <div>
                   <h2 class="chart-title">Your sensors</h2>
-                  <p>Latest readings from your registered sensors.</p>
+                  <p id="deviceSummary">Latest readings from your registered sensors.</p>
                 </div>
                 <a class="device-manage-button" href="sensors.html">Manage sensors</a>
               </div>
@@ -1205,6 +1212,7 @@
       if (!session) return;
       const navItems = document.querySelectorAll('.nav-item');
       const deviceCards = document.getElementById('deviceCards');
+      const deviceSummary = document.getElementById('deviceSummary');
       const alertBox = document.querySelector('.alert-box');
       const alertBadge = document.querySelector('.alert-badge');
       const alertTime = document.querySelector('.alert-time');
@@ -1217,6 +1225,7 @@
       const logoutButton = document.getElementById('logoutButton');
       const profileName = document.querySelector('.profile-name');
       const chartMessage = document.getElementById('alertActivityMessage');
+      const MAX_DASHBOARD_SENSOR_CARDS = 6;
       const currentReading = document.getElementById('sensorAlertReading');
       const currentThreshold = document.getElementById('sensorAlertThreshold');
       const buzzerState = document.getElementById('sensorBuzzerState');
@@ -1333,9 +1342,16 @@
           ...device,
           status: statusesById.get(device.id) || null
         }));
+        const visibleSensorStates = sensorStates.slice(0, MAX_DASHBOARD_SENSOR_CARDS);
+
+        deviceSummary.textContent = sensorStates.length === 0
+          ? 'No enabled sensors yet. Add one from Manage sensors.'
+          : sensorStates.length > MAX_DASHBOARD_SENSOR_CARDS
+            ? `Showing ${MAX_DASHBOARD_SENSOR_CARDS} of ${sensorStates.length} enabled sensors, sorted by room. Manage sensors to view all.`
+            : `Latest readings from ${sensorStates.length} enabled sensor${sensorStates.length === 1 ? '' : 's'}, sorted by room.`;
 
         deviceCards.innerHTML = sensorStates.length
-          ? sensorStates.map((sensor) => {
+          ? visibleSensorStates.map((sensor) => {
             const status = sensor.status;
             const recent = status && isDeviceStatusRecent(status);
             const stateClass = status?.alarm ? 'danger' : (recent ? 'safe' : '');
@@ -1379,6 +1395,7 @@
               };
               pageTitle.textContent = `Selected sensor: ${sensor.room}`;
               pageTitle.title = pageTitle.textContent;
+              pageTitle.classList.add('selected-sensor-title');
             }
           };
 

@@ -223,6 +223,7 @@ async function getContacts() {
   const { data, error } = await client
     .from('contacts')
     .select('id, name, relationship, phone, email')
+    .order('name', { ascending: true })
     .order('created_at', { ascending: true });
 
   if (error) throw error;
@@ -320,6 +321,7 @@ async function getDevices() {
   const { data, error } = await client
     .from('devices')
     .select('id, room, enabled, created_at')
+    .order('room', { ascending: true })
     .order('created_at', { ascending: true });
 
   if (error) throw error;

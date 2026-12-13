@@ -441,6 +441,10 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 14px;
+        max-height: 70vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        align-content: start;
       }
       .contact-card {
         min-width: 0;
@@ -650,8 +654,8 @@
 
         contactList.innerHTML = contacts.map((contact) => `
           <article class="contact-card">
-            <h4>${escapeHtml(contact.name)}</h4>
-            <div class="contact-meta">${escapeHtml(contact.relationship)}</div>
+            <h4 title="${escapeHtml(contact.name)}">${escapeHtml(contact.name)}</h4>
+            <div class="contact-meta" title="${escapeHtml(contact.relationship)}">${escapeHtml(contact.relationship)}</div>
             <div class="contact-details">
               <div title="${escapeHtml(contact.phone || 'No phone number')}">${escapeHtml(contact.phone || 'No phone number')}</div>
               <div title="${escapeHtml(contact.email || 'No email address')}">${escapeHtml(contact.email || 'No email address')}</div>
