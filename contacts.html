@@ -474,7 +474,13 @@
         font-size: 0.88rem;
         color: rgba(255,255,255,0.82);
       }
-      .contact-details > div { overflow-wrap: anywhere; }
+      .contact-details > div {
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
       .channel-stack {
         display: flex;
         flex-wrap: wrap;
@@ -647,8 +653,8 @@
             <h4>${escapeHtml(contact.name)}</h4>
             <div class="contact-meta">${escapeHtml(contact.relationship)}</div>
             <div class="contact-details">
-              <div>${escapeHtml(contact.phone || 'No phone number')}</div>
-              <div>${escapeHtml(contact.email || 'No email address')}</div>
+              <div title="${escapeHtml(contact.phone || 'No phone number')}">${escapeHtml(contact.phone || 'No phone number')}</div>
+              <div title="${escapeHtml(contact.email || 'No email address')}">${escapeHtml(contact.email || 'No email address')}</div>
             </div>
             <div class="channel-stack">
               ${(contact.channels || []).map((channel) => `<span class="channel-tag">${escapeHtml(channel)}</span>`).join('')}

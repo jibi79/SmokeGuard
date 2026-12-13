@@ -408,11 +408,17 @@
       }
 
       .page-title {
+        max-width: 100%;
         font-size: 1rem;
         letter-spacing: 0.18em;
         text-transform: uppercase;
         color: rgba(255,255,255,0.7);
         font-weight: 800;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
       }
 
       .big-title {
@@ -849,7 +855,6 @@
         background: rgba(255,255,255,0.02);
         border: 1px solid rgba(255, 90, 46, 0.5);
         padding: 16px 18px 14px;
-        min-height: 100%;
       }
 
       .escalation-head {
@@ -1373,6 +1378,7 @@
                 room: sensor.room
               };
               pageTitle.textContent = `Selected sensor: ${sensor.room}`;
+              pageTitle.title = pageTitle.textContent;
             }
           };
 
