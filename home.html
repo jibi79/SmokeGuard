@@ -421,13 +421,6 @@
         overflow: hidden;
       }
 
-      .page-title.selected-sensor-title {
-        display: block;
-        overflow-wrap: normal;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
       .big-title {
         font-size: clamp(3.1rem, 5vw, 6rem);
         line-height: 0.9;
@@ -1218,7 +1211,6 @@
       const alertTime = document.querySelector('.alert-time');
       const alertNote = document.querySelector('.alert-note');
       const statusChip = document.getElementById('deviceStatusChip');
-      const pageTitle = document.querySelector('.page-title');
       const primaryButton = document.querySelector('.button.primary');
       const secondaryButton = document.querySelector('.button.secondary');
       const notificationBanner = document.getElementById('notificationBanner');
@@ -1393,9 +1385,6 @@
                 device_id: sensor.id,
                 room: sensor.room
               };
-              pageTitle.textContent = `Selected sensor: ${sensor.room}`;
-              pageTitle.title = pageTitle.textContent;
-              pageTitle.classList.add('selected-sensor-title');
             }
           };
 
