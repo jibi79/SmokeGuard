@@ -238,6 +238,18 @@ async function addContact(contactData) {
   if (!name || (!phone && !email)) {
     return { success: false, message: 'Please add a contact name and at least one phone or email.' };
   }
+  if (name.length > 80) {
+    return { success: false, message: 'Contact names must be 80 characters or fewer.' };
+  }
+  if (relationship.length > 80) {
+    return { success: false, message: 'Relationships must be 80 characters or fewer.' };
+  }
+  if (phone.length > 32) {
+    return { success: false, message: 'Phone numbers must be 32 characters or fewer.' };
+  }
+  if (email.length > 254) {
+    return { success: false, message: 'Email addresses must be 254 characters or fewer.' };
+  }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { success: false, message: 'Please enter a valid email address.' };
   }

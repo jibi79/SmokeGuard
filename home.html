@@ -743,6 +743,15 @@
         color: rgba(255,255,255,0.8);
       }
 
+      .room-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
+
       .room-card .live {
         font-size: 0.7rem;
         letter-spacing: 0.14em;
@@ -1335,7 +1344,7 @@
             return `
               <div class="room-card ${stateClass}" data-device-id="${escapeHtml(sensor.id)}" tabindex="0" role="button" aria-pressed="${sensor.id === selectedDeviceId}">
                 <div class="top">
-                  <span class="room-name">${escapeHtml(sensor.room)}</span>
+                  <span class="room-name" title="${escapeHtml(sensor.room)}">${escapeHtml(sensor.room)}</span>
                   <span class="live">${liveLabel}</span>
                 </div>
                 <div class="value-row">

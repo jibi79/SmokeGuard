@@ -501,7 +501,14 @@
         gap: 12px;
       }
 
-      .device-entry-heading strong { overflow-wrap: anywhere; }
+      .device-entry-heading strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
 
       .device-state {
         color: var(--muted);
@@ -732,7 +739,7 @@
           deviceList.innerHTML = devices.map((device) => `
             <article class="device-entry" data-device-id="${escapeHtml(device.id)}">
               <div class="device-entry-heading">
-                <strong>${escapeHtml(device.room)}</strong>
+                <strong title="${escapeHtml(device.room)}">${escapeHtml(device.room)}</strong>
                 <span class="device-state">${device.enabled ? 'Enabled' : 'Disabled'}</span>
               </div>
               <label>

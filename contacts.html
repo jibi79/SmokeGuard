@@ -443,6 +443,7 @@
         gap: 14px;
       }
       .contact-card {
+        min-width: 0;
         background: rgba(255,255,255,0.025);
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -451,11 +452,21 @@
       .contact-card h4 {
         margin: 0 0 6px;
         font-size: 1.1rem;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
       }
       .contact-meta {
         color: rgba(255,255,255,0.7);
         font-size: 0.8rem;
         margin-bottom: 10px;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
       }
       .contact-details {
         display: grid;
@@ -463,6 +474,7 @@
         font-size: 0.88rem;
         color: rgba(255,255,255,0.82);
       }
+      .contact-details > div { overflow-wrap: anywhere; }
       .channel-stack {
         display: flex;
         flex-wrap: wrap;
@@ -580,19 +592,19 @@
               <form id="contactForm" novalidate>
                 <div class="field">
                   <label for="name">Name</label>
-                  <input id="name" name="name" type="text" placeholder="Jordan Clark" />
+                  <input id="name" name="name" type="text" maxlength="80" placeholder="Jordan Clark" />
                 </div>
                 <div class="field">
                   <label for="relationship">Relationship</label>
-                  <input id="relationship" name="relationship" type="text" placeholder="Neighbor" />
+                  <input id="relationship" name="relationship" type="text" maxlength="80" placeholder="Neighbor" />
                 </div>
                 <div class="field">
                   <label for="phone">Phone</label>
-                  <input id="phone" name="phone" type="tel" placeholder="+1 (415) 555-0191" />
+                  <input id="phone" name="phone" type="tel" maxlength="32" placeholder="+1 (415) 555-0191" />
                 </div>
                 <div class="field">
                   <label for="email">Email</label>
-                  <input id="email" name="email" type="email" placeholder="jordan@example.com" />
+                  <input id="email" name="email" type="email" maxlength="254" placeholder="jordan@example.com" />
                 </div>
                 <button class="submit" type="submit">Add contact</button>
               </form>
