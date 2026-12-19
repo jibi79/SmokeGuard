@@ -466,20 +466,18 @@
       .contact-card h4 {
         margin: 0 0 6px;
         font-size: 1.1rem;
-        overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        max-width: 32ch;
+        white-space: nowrap;
+        text-overflow: ellipsis;
         overflow: hidden;
       }
       .contact-meta {
         color: rgba(255,255,255,0.7);
         font-size: 0.8rem;
         margin-bottom: 10px;
-        overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        max-width: 32ch;
+        white-space: nowrap;
+        text-overflow: ellipsis;
         overflow: hidden;
       }
       .contact-details {
@@ -490,6 +488,7 @@
       }
       .contact-details > div {
         min-width: 0;
+        max-width: 32ch;
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
@@ -611,11 +610,11 @@
               <form id="contactForm">
                 <div class="field">
                   <label for="name">Name</label>
-                  <input id="name" name="name" type="text" maxlength="80" placeholder="Jordan Clark" required />
+                  <input id="name" name="name" type="text" maxlength="40" placeholder="Jordan Clark" required />
                 </div>
                 <div class="field">
                   <label for="relationship">Relationship</label>
-                  <input id="relationship" name="relationship" type="text" maxlength="80" placeholder="Neighbor" />
+                  <input id="relationship" name="relationship" type="text" maxlength="32" placeholder="Neighbor" />
                 </div>
                 <div class="field">
                   <label for="phone">Phone</label>
@@ -624,8 +623,8 @@
                 </div>
                 <div class="field">
                   <label for="email">Email</label>
-                  <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="jordan@example.com" aria-describedby="emailHint" />
-                  <small class="field-hint" id="emailHint">Enter a valid email address, up to 254 characters.</small>
+                  <input id="email" name="email" type="email" maxlength="32" autocomplete="email" placeholder="jordan@example.com" aria-describedby="emailHint" />
+                  <small class="field-hint" id="emailHint">Enter a valid email address, up to 32 characters.</small>
                 </div>
                 <button class="submit" type="submit">Add contact</button>
               </form>
@@ -642,7 +641,7 @@
 
     <!-- Shared auth/data helpers must load before this page's event handlers. -->
     <script src="vendor/supabase.js"></script>
-    <script src="assets/js/auth.js?v=9"></script>
+    <script src="assets/js/auth.js?v=10"></script>
     <script>
       // Cache the form, list, and message area used by this page.
       const contactForm = document.getElementById('contactForm');
