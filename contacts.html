@@ -381,6 +381,11 @@
         border-radius: 22px;
         padding: 22px;
       }
+      .contacts-panel {
+        width: fit-content;
+        max-width: 100%;
+        justify-self: start;
+      }
       .panel h3 {
         margin: 0 0 12px;
         font-size: 1.1rem;
@@ -447,7 +452,7 @@
 
       .contacts-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        grid-template-columns: minmax(min(100%, 320px), 320px);
         gap: 14px;
         min-width: 0;
         max-height: 70vh;
@@ -631,7 +636,7 @@
               </form>
             </section>
 
-            <section class="panel" aria-label="Contacts list">
+            <section class="panel contacts-panel" aria-label="Contacts list">
               <h3>Notification list</h3>
               <div class="contacts-grid" id="contactList"></div>
             </section>
