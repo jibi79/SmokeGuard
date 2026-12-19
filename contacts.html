@@ -386,6 +386,9 @@
         max-width: 100%;
         justify-self: start;
       }
+      .contacts-panel.has-multiple-contacts {
+        width: min(100%, 720px);
+      }
       .panel h3 {
         margin: 0 0 12px;
         font-size: 1.1rem;
@@ -455,17 +458,20 @@
         grid-template-columns: minmax(min(100%, 320px), 320px);
         gap: 14px;
         min-width: 0;
-        max-height: 70vh;
+        max-height: min(65vh, 460px);
         overflow-y: auto;
         overscroll-behavior: contain;
         align-content: start;
+      }
+      .has-multiple-contacts .contacts-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 320px));
       }
       .contact-card {
         min-width: 0;
         background: rgba(255,255,255,0.025);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: 16px;
+        padding: 14px;
         overflow-wrap: anywhere;
         overflow: hidden;
       }
@@ -503,7 +509,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 10px;
       }
       .channel-tag {
         padding: 5px 8px;
@@ -516,7 +522,7 @@
         text-transform: uppercase;
       }
       .remove-btn {
-        margin-top: 12px;
+        margin-top: 10px;
         width: 100%;
         border-radius: 999px;
         border: 1px solid rgba(255,255,255,0.12);
@@ -652,6 +658,7 @@
       // Cache the form, list, and message area used by this page.
       const contactForm = document.getElementById('contactForm');
       const contactList = document.getElementById('contactList');
+      const contactsPanel = document.querySelector('.contacts-panel');
       const formStatus = document.getElementById('formStatus');
       const phoneInput = document.getElementById('phone');
 
@@ -670,6 +677,7 @@
       // Fetch saved contacts and render safe, escaped card content.
       async function renderContacts() {
         const contacts = await getContacts();
+        contactsPanel.classList.toggle('has-multiple-contacts', contacts.length > 1);
 
         if (!contacts.length) {
           contactList.innerHTML = '<div class="empty-state">No emergency contacts added yet.</div>';
