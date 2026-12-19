@@ -248,6 +248,9 @@ async function addContact(contactData) {
   if (phone.length > 32) {
     return { success: false, message: 'Phone numbers must be 32 characters or fewer.' };
   }
+  if (phone && (!/^\+?[0-9().\s-]+$/.test(phone) || !/\d/.test(phone))) {
+    return { success: false, message: 'Phone numbers can contain digits and common phone formatting only.' };
+  }
   if (email.length > 254) {
     return { success: false, message: 'Email addresses must be 254 characters or fewer.' };
   }

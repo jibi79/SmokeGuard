@@ -374,6 +374,7 @@
         gap: 18px;
       }
       .panel {
+        min-width: 0;
         background: rgba(255,255,255,0.02);
         border: 1px solid var(--line);
         border-radius: 22px;
@@ -393,6 +394,12 @@
         color: rgba(255,255,255,0.8);
         font-size: 0.8rem;
         font-weight: 700;
+      }
+      .field-hint {
+        display: block;
+        margin-top: 6px;
+        color: rgba(255,255,255,0.62);
+        font-size: 0.75rem;
       }
       .field input {
         width: 100%;
@@ -439,8 +446,9 @@
 
       .contacts-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
         gap: 14px;
+        min-width: 0;
         max-height: 70vh;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -452,25 +460,18 @@
         border: 1px solid var(--line);
         border-radius: 16px;
         padding: 16px;
+        overflow-wrap: anywhere;
       }
       .contact-card h4 {
         margin: 0 0 6px;
         font-size: 1.1rem;
         overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
       }
       .contact-meta {
         color: rgba(255,255,255,0.7);
         font-size: 0.8rem;
         margin-bottom: 10px;
         overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
       }
       .contact-details {
         display: grid;
@@ -479,11 +480,8 @@
         color: rgba(255,255,255,0.82);
       }
       .contact-details > div {
+        min-width: 0;
         overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
       }
       .channel-stack {
         display: flex;
@@ -610,7 +608,8 @@
                 </div>
                 <div class="field">
                   <label for="phone">Phone</label>
-                  <input id="phone" name="phone" type="tel" maxlength="32" placeholder="+1 (415) 555-0191" />
+                  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="+1 (415) 555-0191" aria-describedby="phoneHint" />
+                  <small class="field-hint" id="phoneHint">Use digits, with an optional +, spaces, parentheses, or hyphens.</small>
                 </div>
                 <div class="field">
                   <label for="email">Email</label>
@@ -637,6 +636,14 @@
       const contactForm = document.getElementById('contactForm');
       const contactList = document.getElementById('contactList');
       const formStatus = document.getElementById('formStatus');
+      const phoneInput = document.getElementById('phone');
+
+      phoneInput.addEventListener('input', () => {
+        const cleanedPhone = phoneInput.value
+          .replace(/[^\d+().\s-]/g, '')
+          .replace(/(?!^)\+/g, '');
+        if (cleanedPhone !== phoneInput.value) phoneInput.value = cleanedPhone;
+      });
 
       function setStatus(message, type) {
         formStatus.textContent = message;

@@ -20,7 +20,7 @@ SmokeGuard uses Supabase Auth for accounts and Supabase Postgres for each user's
 
    To add a sensor, open **Sensors** from the sidebar. Enter its room name, add it, and save the one-time setup values shown. The token is stored as a SHA-256 hash in Supabase and cannot be viewed again. Use **New token** if it is lost. Renaming a sensor changes the room recorded on future readings and alerts; existing alert history keeps its original room name. Disable a sensor to revoke its token while retaining its history. The dashboard continues to show live sensor readings.
 
-   Put the displayed token into that sensor's firmware. Each sensor gets its own token; do not share tokens between devices or put a token in public code. The Node backend uses each token to identify the registered device and its owner. A device event must include `reading` (0-4095) and `alarm` (`true`/`false`); `threshold` is optional.
+   Put the displayed token into that sensor's firmware. Each sensor gets its own token; do not share tokens between devices or put a token in public code. The Node backend uses each token to identify the registered device and its owner. A device event must include `reading` (0-4095) and `alarm` (`true`/`false`); `threshold` is optional. SmokeGuard uses the reported threshold to determine the alarm state from the reading; if omitted, the alarm threshold defaults to 300. A warning level such as 200 does not send an email; email is triggered when the alarm threshold is reached.
 9. In the ESP32 sketch, connect to the same Wi-Fi as the PC running SmokeGuard and POST JSON to `http://YOUR_PC_LAN_IP:3000/api/device/event` with `Authorization: Bearer YOUR_DEVICE_TOKEN`. For example:
 
    ```json

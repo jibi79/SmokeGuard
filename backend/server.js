@@ -3,6 +3,7 @@ const path = require('path');
 const cors = require('cors');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
+const { isAlarmActive } = require('./sensor-alarm');
 const projectRoot = path.resolve(__dirname, '..');
 // Load server-only environment settings from the project root.
 require('dotenv').config({ path: path.join(projectRoot, '.env') });
@@ -348,13 +349,13 @@ app.post('/api/device/event', async (req, res) => {
   }
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
-  const { reading, alarm, threshold = null } = body;
+  const { reading, alarm: reportedAlarm, threshold = null } = body;
   if (
     typeof reading !== 'number' ||
     !Number.isFinite(reading) ||
     reading < 0 ||
     reading > 4095 ||
-    typeof alarm !== 'boolean' ||
+    typeof reportedAlarm !== 'boolean' ||
     (threshold !== null && (
       typeof threshold !== 'number' ||
       !Number.isFinite(threshold) ||
@@ -367,6 +368,8 @@ app.post('/api/device/event', async (req, res) => {
       error: 'Send a 0-4095 numeric reading, a boolean alarm state, and an optional 0-4095 threshold.'
     });
   }
+
+  const alarm = isAlarmActive(reading, threshold === null ? undefined : threshold);
 
   try {
     const supabase = createServiceClient(config);
