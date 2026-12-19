@@ -461,17 +461,26 @@
         border-radius: 16px;
         padding: 16px;
         overflow-wrap: anywhere;
+        overflow: hidden;
       }
       .contact-card h4 {
         margin: 0 0 6px;
         font-size: 1.1rem;
         overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
       }
       .contact-meta {
         color: rgba(255,255,255,0.7);
         font-size: 0.8rem;
         margin-bottom: 10px;
         overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
       }
       .contact-details {
         display: grid;
@@ -481,7 +490,9 @@
       }
       .contact-details > div {
         min-width: 0;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
       }
       .channel-stack {
         display: flex;
@@ -597,10 +608,10 @@
             <section class="panel" aria-label="Add contact form">
               <h3>Add a contact</h3>
               <div class="form-status" id="formStatus" role="alert" aria-live="polite"></div>
-              <form id="contactForm" novalidate>
+              <form id="contactForm">
                 <div class="field">
                   <label for="name">Name</label>
-                  <input id="name" name="name" type="text" maxlength="80" placeholder="Jordan Clark" />
+                  <input id="name" name="name" type="text" maxlength="80" placeholder="Jordan Clark" required />
                 </div>
                 <div class="field">
                   <label for="relationship">Relationship</label>
@@ -613,7 +624,8 @@
                 </div>
                 <div class="field">
                   <label for="email">Email</label>
-                  <input id="email" name="email" type="email" maxlength="254" placeholder="jordan@example.com" />
+                  <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="jordan@example.com" aria-describedby="emailHint" />
+                  <small class="field-hint" id="emailHint">Enter a valid email address, up to 254 characters.</small>
                 </div>
                 <button class="submit" type="submit">Add contact</button>
               </form>
